@@ -1,0 +1,39 @@
+2026-03-03T07:24:15.423Z [[31merror[39m]: [Wallet] Cannot read properties of undefined (reading 'fromMnemonic')
+2026-03-03T08:12:46.769Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:13:40.827Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:13:46.435Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:13:56.707Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:15:30.814Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:15:40.328Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:15:46.754Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:37:39.722Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:37:41.358Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:37:49.690Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:37:52.810Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T08:37:54.593Z [[31merror[39m]: [Wallet] Blockfrost error: HTTP 403
+2026-03-03T09:01:25.900Z [[31merror[39m]: [Wallet] fetch failed
+2026-03-03T12:20:41.890Z [[31merror[39m]: [Wallet] fetch failed
+2026-03-03T13:48:36.280Z [[31merror[39m]: [Wallet] fetch failed
+2026-03-03T14:49:31.678Z [[31merror[39m]: [Wallet] fetch failed
+2026-03-03T15:16:26.469Z [[31merror[39m]: [Wallet] fetch failed
+2026-03-09T10:31:29.522Z [[31merror[39m]: [Queue] Job event-9999 failed: Unknown Winter event type: purchase_order_confirmed
+2026-03-09T10:31:46.423Z [[31merror[39m]: [Queue] Job event-9999 failed: Unknown Winter event type: purchase_order_confirmed
+2026-03-09T10:32:32.899Z [[31merror[39m]: [Queue] Job event-9999 failed: Unknown Winter event type: purchase_order_confirmed
+2026-03-09T10:34:19.518Z [[31merror[39m]: [Queue] Job event-9999 failed: Unknown Winter event type: purchase_order_confirmed
+2026-03-09T10:38:05.900Z [[31merror[39m]: [Queue] Job event-9999 failed: Unknown Winter event type: purchase_order_confirmed
+2026-03-11T14:45:14.065Z [[31merror[39m]: [Queue] Job event-5 failed: undefined
+2026-03-11T14:45:15.749Z [[31merror[39m]: [Queue] Job event-6 failed: undefined
+2026-03-11T14:45:17.898Z [[31merror[39m]: [Queue] Job event-7 failed: undefined
+2026-03-11T14:45:20.035Z [[31merror[39m]: [Queue] Job event-8 failed: undefined
+2026-03-11T14:45:21.848Z [[31merror[39m]: [Queue] Job event-9 failed: undefined
+2026-03-11T14:45:32.111Z [[31merror[39m]: [Queue] Job event-5 failed: undefined
+2026-03-11T14:45:33.398Z [[31merror[39m]: [Queue] Job event-6 failed: undefined
+2026-03-11T14:45:34.947Z [[31merror[39m]: [Queue] Job event-7 failed: undefined
+2026-03-11T14:45:36.866Z [[31merror[39m]: [Queue] Job event-8 failed: undefined
+2026-03-11T14:45:38.820Z [[31merror[39m]: [Queue] Job event-9 failed: undefined
+2026-03-11T14:46:21.360Z [[31merror[39m]: [Queue] Job event-5 failed: undefined
+2026-03-11T14:46:21.937Z [[31merror[39m]: [Queue] Job event-7 failed: undefined
+2026-03-11T14:46:23.640Z [[31merror[39m]: [Queue] Job event-8 failed: undefined
+2026-03-11T14:46:25.718Z [[31merror[39m]: [Queue] Job event-9 failed: undefined
+2026-03-11T14:48:10.587Z [[31merror[39m]: [Queue] Job event-8 failed: undefined
+2026-03-11T14:48:12.473Z [[31merror[39m]: [Queue] Job event-9 failed: undefined

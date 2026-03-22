@@ -1,0 +1,139 @@
+import { Router, Request, Response } from 'express';
+import { uploadToIPFS, unpinFromIPFS } from '../ipfs/pinata';
+import { submitWinterEvent, WinterEventType } from '../winter/cardano';
+import { updateBlockchainEvent } from '../odoo/client';
+import logger from '../utils/logger';
+
+const router = Router();
+
+// ── Auth Middleware ───────────────────────────────────────────────────────
+function verifySecret(req: Request, res: Response, next: Function) {
+  const secret = req.headers['x-middleware-secret'];
+  if (secret !== process.env.MIDDLEWARE_SECRET) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  next();
+}
+
+// ── POST /api/events — Main Pipeline ─────────────────────────────────────
+/**
+ * Receives a supply chain event from Odoo,
+ * uploads payload to Pinata IPFS,
+ * then anchors the CID on Cardano via Winter Protocol.
+ *
+ * Body: {
+ *   eventId:   number       — blockchain.event Odoo record ID
+ *   eventType: string       — 'minting' | 'recreation' | 'spending'
+ *   trigger:   string       — e.g. 'po_confirmed'
+ *   resModel:  string       — e.g. 'purchase.order'
+ *   resId:     number       — Odoo record ID
+ *   payload:   object       — structured event data
+ * }
+ */
+router.post('/events', verifySecret, async (req: Request, res: Response) => {
+  const { eventId, eventType, trigger, resModel, resId, payload } = req.body;
+
+  if (!eventId || !eventType || !payload) {
+    return res.status(400).json({ error: 'Missing required fields: eventId, eventType, payload' });
+  }
+
+  logger.info(`[Events] Processing event #${eventId} — ${trigger} (${eventType})`);
+
+  let ipfsCid: string | null = null;
+
+  try {
+    // ── Step 1: Upload payload to Pinata IPFS ──────────────────────────
+    const ipfsName = `${resModel}_${resId}_${trigger}_${Date.now()}`;
+    ipfsCid = await uploadToIPFS(payload, ipfsName);
+    logger.info(`[Events] IPFS upload done — CID: ${ipfsCid}`);
+
+    // Update Odoo with CID immediately (before blockchain write)
+    await updateBlockchainEvent(eventId, {
+      ipfsCid,
+      state: 'submitted',
+    });
+
+    // ── Step 2: Anchor CID on Cardano via Winter Protocol ─────────────
+    const winterResult = await submitWinterEvent({
+      eventType: eventType as WinterEventType,
+      cid:       ipfsCid,
+      trigger,
+      resModel,
+      resId,
+    });
+    logger.info(`[Events] Cardano tx submitted — TxHash: ${winterResult.txHash}`);
+
+    // ── Step 3: Update Odoo with full results ─────────────────────────
+    // Note: we mark as 'submitted' here; 'confirmed' comes after
+    // Cardano network confirms the block (~20s). See /confirm endpoint.
+    await updateBlockchainEvent(eventId, {
+      ipfsCid,
+      txHash:   winterResult.txHash,
+      assetId:  winterResult.assetId,
+      state:    'submitted',
+    });
+
+    // Return immediately to Odoo — don't wait for on-chain confirmation
+    return res.status(200).json({
+      success:  true,
+      eventId,
+      ipfsCid,
+      txHash:   winterResult.txHash,
+      assetId:  winterResult.assetId,
+      network:  winterResult.network,
+    });
+
+  } catch (error: any) {
+    logger.error(`[Events] Failed for event #${eventId}:`, error.message);
+
+    // If IPFS succeeded but blockchain failed — unpin to avoid orphaned data
+    if (ipfsCid) {
+      await unpinFromIPFS(ipfsCid).catch(() => {});
+    }
+
+    // Update Odoo with failure
+    await updateBlockchainEvent(eventId, {
+      state:        'failed',
+      errorMessage: error.message,
+    }).catch(() => {});
+
+    return res.status(500).json({
+      success: false,
+      eventId,
+      error:   error.message,
+    });
+  }
+});
+
+// ── POST /api/events/confirm — Cardano Confirmation Webhook ──────────────
+/**
+ * Called by a Blockfrost webhook (or polling job) when a Cardano
+ * transaction is confirmed on-chain.
+ */
+router.post('/events/confirm', verifySecret, async (req: Request, res: Response) => {
+  const { txHash, eventId } = req.body;
+
+  if (!txHash && !eventId) {
+    return res.status(400).json({ error: 'Provide txHash or eventId' });
+  }
+
+  try {
+    await updateBlockchainEvent(eventId, { state: 'confirmed' });
+    logger.info(`[Events] Confirmed on-chain — event #${eventId} — txHash: ${txHash}`);
+    return res.status(200).json({ success: true });
+  } catch (error: any) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+// ── GET /api/events/health ────────────────────────────────────────────────
+router.get('/health', (_req: Request, res: Response) => {
+  res.json({
+    status:    'ok',
+    service:   'supply-chain-middleware',
+    timestamp: new Date().toISOString(),
+    network:   process.env.BLOCKFROST_NETWORK,
+  });
+});
+
+export default router;
